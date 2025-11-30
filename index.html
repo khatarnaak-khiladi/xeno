@@ -1,0 +1,2077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xeno - Retail Marketing Dashboard</title>
+    <style>
+        /* ===== LOGIN & SIGNUP PAGES ===== */
+        .auth-container {
+            display: flex;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            align-items: center;
+            justify-content: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2000;
+        }
+
+        .auth-container.active {
+            display: flex;
+        }
+
+        .auth-container:not(.active) {
+            display: none;
+        }
+
+        .auth-box {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 48px;
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 420px;
+            animation: slideUp 0.3s;
+        }
+
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .auth-logo-icon {
+            width: 56px;
+            height: 56px;
+            background: var(--primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: white;
+            font-size: 28px;
+            margin: 0 auto 16px;
+        }
+
+        .auth-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .auth-subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .auth-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .auth-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(33,127,141,0.1);
+        }
+
+        .auth-btn {
+            padding: 12px 24px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 8px;
+        }
+
+        .auth-btn:hover {
+            background: var(--primary-hover);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .auth-toggle {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .auth-toggle a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .auth-toggle a:hover {
+            text-decoration: underline;
+        }
+
+        .demo-credentials {
+            background: rgba(34,177,76,0.1);
+            border: 1px solid var(--success);
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 16px;
+            font-size: 12px;
+            color: var(--text-primary);
+        }
+
+        .demo-credentials strong {
+            color: var(--success);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logout-btn {
+            background: var(--danger);
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #E63946;
+            transform: translateY(-2px);
+        }
+    </style>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        :root {
+            --primary: #217F8D;
+            --primary-hover: #1a6370;
+            --primary-dark: #154b54;
+            --accent: #32B8C6;
+            --success: #22B14C;
+            --warning: #FFC107;
+            --danger: #FF5459;
+            --bg: #F5F5F5;
+            --surface: #FFFFFF;
+            --text-primary: #1F2121;
+            --text-secondary: #626C70;
+            --border: #E0E0E0;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.12);
+            --shadow-lg: 0 12px 32px rgba(0,0,0,0.15);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            width: 100%;
+            display: flex;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+            width: 100vw;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            background: var(--text-primary);
+            color: white;
+            padding: 24px 16px;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-md);
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--accent);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: white;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* ===== MAIN ===== */
+        .main {
+            margin-left: 280px;
+            padding: 40px 48px;
+            min-height: 100vh;
+            width: calc(100vw - 280px);
+            max-width: 100%;
+            box-sizing: border-box;
+            overflow-x: hidden;
+            flex: 1;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            background: var(--surface);
+            padding: 28px 32px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-title h1 {
+            font-size: 28px;
+            margin-bottom: 4px;
+        }
+
+        .header-title p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 1.5px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(33,127,141,0.08);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #1e9a40;
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        /* ===== METRIC CARDS ===== */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .metric-card {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 24px 28px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .metric-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-4px);
+        }
+
+        .metric-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        .metric-change {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .change-positive {
+            color: var(--success);
+        }
+
+        .change-negative {
+            color: var(--danger);
+        }
+
+        /* ===== SECTIONS ===== */
+        .section {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 28px 32px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 32px;
+            border: 1px solid var(--border);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .section-actions {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        /* ===== TABLES ===== */
+        .table-responsive {
+            overflow-x: auto;
+            margin: -8px -8px 0 -8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: var(--bg);
+        }
+
+        th {
+            padding: 16px 20px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: var(--bg);
+        }
+
+        /* ===== CHANNEL BADGES ===== */
+        .channel-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-right: 4px;
+            margin-bottom: 4px;
+        }
+
+        .channel-whatsapp {
+            background: rgba(37, 211, 102, 0.1);
+            color: #25D366;
+        }
+
+        .channel-sms {
+            background: rgba(52, 152, 219, 0.1);
+            color: #3498DB;
+        }
+
+        .channel-email {
+            background: rgba(230, 126, 34, 0.1);
+            color: #E67E22;
+        }
+
+        .channel-push {
+            background: rgba(155, 89, 182, 0.1);
+            color: #9B59B6;
+        }
+
+        .channel-rcs {
+            background: rgba(46, 204, 113, 0.1);
+            color: #2ECC71;
+        }
+
+        .channel-facebook {
+            background: rgba(52, 73, 94, 0.1);
+            color: #3B5998;
+        }
+
+        /* ===== BADGES ===== */
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .badge-active {
+            background: rgba(34,177,76,0.1);
+            color: var(--success);
+        }
+
+        .badge-scheduled {
+            background: rgba(255,193,7,0.1);
+            color: #E6A200;
+        }
+
+        .badge-draft {
+            background: rgba(149,165,166,0.1);
+            color: #7F8C8D;
+        }
+
+        .badge-paused {
+            background: rgba(192,57,43,0.1);
+            color: #C0392B;
+        }
+
+        /* ===== ACTION BUTTONS IN TABLE ===== */
+        .action-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 14px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: all 0.3s;
+            margin-right: 8px;
+        }
+
+        .action-btn:hover {
+            background: rgba(33,127,141,0.1);
+            color: var(--primary-dark);
+        }
+
+        /* ===== MODAL ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 32px;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: var(--bg);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .close-btn:hover {
+            background: var(--border);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(33,127,141,0.1);
+        }
+
+        /* ===== ALERT ===== */
+        .alert {
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-10px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .alert-success {
+            background: rgba(34,177,76,0.1);
+            color: var(--success);
+            border-left: 4px solid var(--success);
+        }
+
+        .alert-info {
+            background: rgba(33,127,141,0.1);
+            color: var(--primary);
+            border-left: 4px solid var(--primary);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 16px;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .modal-content {
+                width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- AUTH CONTAINER -->
+    <div id="authContainer" class="auth-container active">
+        <!-- LOGIN FORM -->
+        <div id="loginForm" class="auth-box">
+            <div class="auth-logo">
+                <div class="auth-logo-icon">X</div>
+                <h2 class="auth-title">Welcome to XENO</h2>
+                <p class="auth-subtitle">Login to your retail marketing hub</p>
+            </div>
+            <div class="auth-form">
+                <input type="text" id="loginUsername" class="auth-input" placeholder="Username" value="Shashank">
+                <input type="password" id="loginPassword" class="auth-input" placeholder="Password" value="Don.shashank">
+                <button class="auth-btn" onclick="handleLogin()">Login</button>
+            </div>
+            <div class="demo-credentials">
+                <strong>Demo Credentials:</strong>
+                Username: Shashank<br>
+                Password: Don.shashank
+            </div>
+            <div class="auth-toggle">
+                Don't have an account? <a onclick="toggleAuthForms()">Sign Up</a>
+            </div>
+        </div>
+
+        <!-- SIGNUP FORM -->
+        <div id="signupForm" class="auth-box" style="display: none;">
+            <div class="auth-logo">
+                <div class="auth-logo-icon">X</div>
+                <h2 class="auth-title">Create Account</h2>
+                <p class="auth-subtitle">Join our retail marketing platform</p>
+            </div>
+            <div class="auth-form">
+                <input type="text" id="signupUsername" class="auth-input" placeholder="Full Name">
+                <input type="email" id="signupEmail" class="auth-input" placeholder="Email Address">
+                <input type="password" id="signupPassword" class="auth-input" placeholder="Password">
+                <input type="password" id="signupConfirmPassword" class="auth-input" placeholder="Confirm Password">
+                <button class="auth-btn" onclick="handleSignup()">Create Account</button>
+            </div>
+            <div class="auth-toggle">
+                Already have an account? <a onclick="toggleAuthForms()">Login</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">X</div>
+                <span>XENO</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a class="nav-link active" onclick="navigateTo('dashboard')">📊 Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" onclick="navigateTo('campaigns')">🚀 Campaigns</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" onclick="navigateTo('segments')">🎯 Segments</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" onclick="navigateTo('journeys')">🛤️ Journeys</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" onclick="navigateTo('analytics')">📈 Analytics</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" onclick="navigateTo('loyalty')">🎁 Loyalty</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" onclick="navigateTo('settings')">⚙️ Settings</a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main">
+            <!-- HEADER -->
+            <div class="header">
+                <div class="header-title">
+                    <h1>Welcome back, <span id="userName">Sarah</span>!</h1>
+                    <p>Your retail marketing hub • Today's date: Nov 30, 2025</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="openModal('createCampaignModal')">🚀 Create Campaign</button>
+                    <button class="btn btn-secondary" onclick="openModal('buildSegmentModal')">🎯 Build Segment</button>
+                    <button class="logout-btn" onclick="handleLogout()">🚪 Logout</button>
+                </div>
+            </div>
+
+            <!-- ACCOUNT HEALTH SCORE -->
+            <div class="section" style="background: linear-gradient(135deg, rgba(33,127,141,0.08) 0%, rgba(50,184,198,0.08) 100%); border: 2px solid var(--primary); margin-bottom: 24px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center;">
+                    <div>
+                        <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">Account Health Score</h3>
+                        <div style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 16px;">
+                            <span style="font-size: 48px; font-weight: 700; color: var(--primary);">87</span>
+                            <span style="font-size: 18px; color: var(--text-secondary);">/ 100</span>
+                            <span style="background: rgba(34,177,76,0.1); color: var(--success); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-left: 8px;">✅ Excellent</span>
+                        </div>
+                        <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 8px;">Your account is performing exceptionally well. Keep optimizing!</p>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div style="background: var(--surface); padding: 12px; border-radius: 8px; border-left: 4px solid var(--primary);">
+                            <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 4px;">CAMPAIGNS</div>
+                            <div style="font-size: 20px; font-weight: 700; color: var(--primary);">92%</div>
+                        </div>
+                        <div style="background: var(--surface); padding: 12px; border-radius: 8px; border-left: 4px solid #32B8C6;">
+                            <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 4px;">SEGMENTS</div>
+                            <div style="font-size: 20px; font-weight: 700; color: #32B8C6;">84%</div>
+                        </div>
+                        <div style="background: var(--surface); padding: 12px; border-radius: 8px; border-left: 4px solid #22B14C;">
+                            <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 4px;">OFFERS</div>
+                            <div style="font-size: 20px; font-weight: 700; color: #22B14C;">81%</div>
+                        </div>
+                        <div style="background: var(--surface); padding: 12px; border-radius: 8px; border-left: 4px solid #E67E22;">
+                            <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 4px;">ENGAGEMENT</div>
+                            <div style="font-size: 20px; font-weight: 700; color: #E67E22;">78%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI INSIGHTS & RECOMMENDATIONS -->
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">🤖 AI Insights & Recommendations</h2>
+                    <p style="font-size: 12px; color: var(--text-secondary); margin: 0;">Smart suggestions based on your data</p>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+                    <div style="background: linear-gradient(135deg, rgba(50,184,198,0.05) 0%, rgba(33,127,141,0.05) 100%); border: 1px solid rgba(33,127,141,0.2); border-radius: 12px; padding: 16px; cursor: pointer; transition: all 0.3s;" onmouseover="this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.boxShadow='none'">
+                        <div style="color: var(--primary); font-size: 20px; margin-bottom: 8px;">💰</div>
+                        <div style="font-weight: 600; margin-bottom: 4px;">Revenue Opportunity</div>
+                        <div style="font-size: 28px; font-weight: 700; color: var(--primary); margin-bottom: 8px;">$45K</div>
+                        <div style="font-size: 13px; color: var(--text-secondary);">Inactive segment (60+ days) next-purchase potential</div>
+                        <button class="btn btn-primary btn-sm" style="width: 100%; margin-top: 12px; justify-content: center;" onclick="showAlert('🎯 Creating re-engagement campaign...', 'info')">Launch Campaign</button>
+                    </div>
+
+                    <div style="background: linear-gradient(135deg, rgba(230,126,34,0.05) 0%, rgba(230,126,34,0.03) 100%); border: 1px solid rgba(230,126,34,0.2); border-radius: 12px; padding: 16px; cursor: pointer; transition: all 0.3s;" onmouseover="this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.boxShadow='none'">
+                        <div style="color: #E67E22; font-size: 20px; margin-bottom: 8px;">⏰</div>
+                        <div style="font-weight: 600; margin-bottom: 4px;">Best Send Time</div>
+                        <div style="font-size: 18px; font-weight: 700; color: #E67E22; margin-bottom: 8px;">6-8 PM</div>
+                        <div style="font-size: 13px; color: var(--text-secondary);">Tuesday/Thursday • +23% higher engagement</div>
+                        <button class="btn btn-secondary btn-sm" style="width: 100%; margin-top: 12px; justify-content: center;" onclick="showAlert('📅 Scheduling campaigns for optimal time...', 'info')">Use This Time</button>
+                    </div>
+
+                    <div style="background: linear-gradient(135deg, rgba(255,84,89,0.05) 0%, rgba(255,84,89,0.03) 100%); border: 1px solid rgba(255,84,89,0.2); border-radius: 12px; padding: 16px; cursor: pointer; transition: all 0.3s;" onmouseover="this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.boxShadow='none'">
+                        <div style="color: var(--danger); font-size: 20px; margin-bottom: 8px;">⚠️</div>
+                        <div style="font-weight: 600; margin-bottom: 4px;">Performance Alert</div>
+                        <div style="font-size: 18px; font-weight: 700; color: var(--danger); margin-bottom: 8px;">Mobile: 3.2%</div>
+                        <div style="font-size: 13px; color: var(--text-secondary);">vs avg 6.2% • Below target by 48%</div>
+                        <button class="btn btn-secondary btn-sm" style="width: 100%; margin-top: 12px; justify-content: center;" onclick="showAlert('🔍 Analyzing mobile campaigns...', 'info')">Investigate</button>
+                    </div>
+
+                    <div style="background: linear-gradient(135deg, rgba(34,177,76,0.05) 0%, rgba(34,177,76,0.03) 100%); border: 1px solid rgba(34,177,76,0.2); border-radius: 12px; padding: 16px; cursor: pointer; transition: all 0.3s;" onmouseover="this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.boxShadow='none'">
+                        <div style="color: var(--success); font-size: 20px; margin-bottom: 8px;">💡</div>
+                        <div style="font-weight: 600; margin-bottom: 4px;">Quick Win</div>
+                        <div style="font-size: 28px; font-weight: 700; color: var(--success); margin-bottom: 8px;">$12K</div>
+                        <div style="font-size: 13px; color: var(--text-secondary);">Re-engagement in 7 days • High confidence</div>
+                        <button class="btn btn-success btn-sm" style="width: 100%; margin-top: 12px; justify-content: center;" onclick="showAlert('🚀 Launching quick-win campaign!', 'success')">Launch Now</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QUICK WINS -->
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">⚡ Quick Wins (Ready to Launch)</h2>
+                    <p style="font-size: 12px; color: var(--text-secondary); margin: 0;">Pre-built templates • Estimated revenue in 7 days</p>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+                    <div style="border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: var(--surface);">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                            <div>
+                                <div style="font-weight: 600; margin-bottom: 4px;">Cart Abandonment Recovery</div>
+                                <div style="font-size: 13px; color: var(--text-secondary);">Automated Email + SMS</div>
+                            </div>
+                            <span style="background: rgba(34,177,76,0.1); color: var(--success); padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">READY</span>
+                        </div>
+                        <div style="background: var(--bg); padding: 12px; border-radius: 8px; margin-bottom: 12px;">
+                            <div style="font-size: 24px; font-weight: 700; color: var(--primary);">$3.2K</div>
+                            <div style="font-size: 12px; color: var(--text-secondary);">Est. revenue (7 days)</div>
+                        </div>
+                        <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="showAlert('🚀 Launching Cart Abandonment campaign!', 'success')">1-Click Launch</button>
+                    </div>
+
+                    <div style="border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: var(--surface);">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                            <div>
+                                <div style="font-weight: 600; margin-bottom: 4px;">VIP Loyalty Email</div>
+                                <div style="font-size: 13px; color: var(--text-secondary);">Personalized offers + Points</div>
+                            </div>
+                            <span style="background: rgba(34,177,76,0.1); color: var(--success); padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">READY</span>
+                        </div>
+                        <div style="background: var(--bg); padding: 12px; border-radius: 8px; margin-bottom: 12px;">
+                            <div style="font-size: 24px; font-weight: 700; color: #9B59B6;">$4.1K</div>
+                            <div style="font-size: 12px; color: var(--text-secondary);">Est. revenue (7 days)</div>
+                        </div>
+                        <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="showAlert('🎁 Launching VIP Loyalty campaign!', 'success')">1-Click Launch</button>
+                    </div>
+
+                    <div style="border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: var(--surface);">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                            <div>
+                                <div style="font-weight: 600; margin-bottom: 4px;">Winback SMS Campaign</div>
+                                <div style="font-size: 13px; color: var(--text-secondary);">15% off for inactive customers</div>
+                            </div>
+                            <span style="background: rgba(34,177,76,0.1); color: var(--success); padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">READY</span>
+                        </div>
+                        <div style="background: var(--bg); padding: 12px; border-radius: 8px; margin-bottom: 12px;">
+                            <div style="font-size: 24px; font-weight: 700; color: #3498DB;">$2.8K</div>
+                            <div style="font-size: 12px; color: var(--text-secondary);">Est. revenue (7 days)</div>
+                        </div>
+                        <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="showAlert('📱 Launching Winback SMS campaign!', 'success')">1-Click Launch</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PERFORMANCE ALERTS -->
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">🔔 Performance Alerts</h2>
+                    <p style="font-size: 12px; color: var(--text-secondary); margin: 0;">Issues to address • Action required</p>
+                </div>
+                <div style="display: grid; gap: 12px;">
+                    <div style="display: flex; gap: 12px; padding: 12px; background: linear-gradient(135deg, rgba(255,84,89,0.05) 0%, rgba(255,84,89,0.02) 100%); border: 1px solid rgba(255,84,89,0.2); border-radius: 8px; border-left: 4px solid var(--danger);">
+                        <div style="color: var(--danger); font-size: 18px; margin-top: 2px;">🔴</div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600; margin-bottom: 4px;">Campaign A Underperforming</div>
+                            <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">Winter Collection: 2.1% conversion vs 6.2% average. Consider pausing or optimizing.</div>
+                            <button class="btn btn-secondary btn-sm" onclick="showAlert('✏️ Opening campaign editor...', 'info')">Optimize</button>
+                            <button class="btn btn-secondary btn-sm" onclick="showAlert('⏸️ Pausing campaign...', 'info')">Pause</button>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 12px; padding: 12px; background: linear-gradient(135deg, rgba(255,193,7,0.05) 0%, rgba(255,193,7,0.02) 100%); border: 1px solid rgba(255,193,7,0.2); border-radius: 8px; border-left: 4px solid var(--warning);">
+                        <div style="color: var(--warning); font-size: 18px; margin-top: 2px;">🟡</div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600; margin-bottom: 4px;">Segment At-Risk: Churn</div>
+                            <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">2.3K customers inactive 60+ days. Projected loss: $18.4K. Launch re-engagement?</div>
+                            <button class="btn btn-success btn-sm" onclick="showAlert('🚀 Launching churn prevention campaign!', 'success')">Launch Now</button>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 12px; padding: 12px; background: linear-gradient(135deg, rgba(34,177,76,0.05) 0%, rgba(34,177,76,0.02) 100%); border: 1px solid rgba(34,177,76,0.2); border-radius: 8px; border-left: 4px solid var(--success);">
+                        <div style="color: var(--success); font-size: 18px; margin-top: 2px;">🟢</div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600; margin-bottom: 4px;">Offer Trending: Buy 2 Get 1</div>
+                            <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">+15% engagement this week. 82% redemption rate. Scale this offer?</div>
+                            <button class="btn btn-success btn-sm" onclick="showAlert('📊 Scaling trending offer...', 'success')">Scale Offer</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QUICK METRICS -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label">Active Campaigns</div>
+                    <div class="metric-value">18</div>
+                    <div class="metric-change change-positive">+5 this week • Multi-channel</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Revenue Driven (Nov)</div>
+                    <div class="metric-value">$127.4K</div>
+                    <div class="metric-change change-positive">+42% vs October • $3.8K/day avg</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Active Customers</div>
+                    <div class="metric-value">287K</div>
+                    <div class="metric-change change-positive">+18.5% YoY • In 14 segments</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Loyalty Members</div>
+                    <div class="metric-value">43.2K</div>
+                    <div class="metric-change change-positive">+6.8% growth • 85% engagement</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Avg. Conversion Rate</div>
+                    <div class="metric-value">6.2%</div>
+                    <div class="metric-change change-positive">+1.4% vs last month</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Active Journeys</div>
+                    <div class="metric-value">8</div>
+                    <div class="metric-change change-positive">62K customers enrolled</div>
+                </div>
+            </div>
+
+            <!-- ACTIVE CAMPAIGNS SECTION -->
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">🚀 Active Campaigns</h2>
+                    <div class="section-actions">
+                        <button class="btn btn-primary" onclick="openModal('createCampaignModal')">➕ New Campaign</button>
+                        <button class="btn btn-secondary btn-sm" onclick="showAlert('Viewing all campaigns...', 'info')">View All</button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Campaign Name</th>
+                                <th>Channel(s)</th>
+                                <th>Status</th>
+                                <th>Sent/Target</th>
+                                <th>Conversion</th>
+                                <th>Revenue</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Black Friday Mega Sale</strong></td>
+                                <td>
+                                    <span class="channel-badge channel-whatsapp">WhatsApp</span>
+                                    <span class="channel-badge channel-sms">SMS</span>
+                                    <span class="channel-badge channel-email">Email</span>
+                                    <span class="channel-badge channel-push">Push</span>
+                                </td>
+                                <td><span class="badge badge-active">Active</span></td>
+                                <td>156.8K / 285K</td>
+                                <td>8.7%</td>
+                                <td><strong>$67.4K</strong></td>
+                                <td>
+                                    <button class="action-btn" onclick="showAlert('Pausing Black Friday campaign...', 'info')">⏸️</button>
+                                    <button class="action-btn" onclick="showAlert('Opening full analytics...', 'info')">📊</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Loyalty Rewards+ Program</strong></td>
+                                <td>
+                                    <span class="channel-badge channel-whatsapp">WhatsApp</span>
+                                    <span class="channel-badge channel-push">Push</span>
+                                    <span class="channel-badge channel-email">Email</span>
+                                </td>
+                                <td><span class="badge badge-active">Active</span></td>
+                                <td>43.2K / 43.2K</td>
+                                <td>12.3%</td>
+                                <td><strong>$38.6K</strong></td>
+                                <td>
+                                    <button class="action-btn" onclick="showAlert('Managing rewards tiers...', 'info')">🎁</button>
+                                    <button class="action-btn" onclick="showAlert('Opening loyalty analytics...', 'info')">📊</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Personalized Offers (Cart Abandonment)</strong></td>
+                                <td>
+                                    <span class="channel-badge channel-sms">SMS</span>
+                                    <span class="channel-badge channel-email">Email</span>
+                                    <span class="channel-badge channel-rcs">RCS</span>
+                                </td>
+                                <td><span class="badge badge-active">Active</span></td>
+                                <td>34.5K / 78.3K</td>
+                                <td>14.2%</td>
+                                <td><strong>$12.8K</strong></td>
+                                <td>
+                                    <button class="action-btn" onclick="showAlert('Editing offer rules...', 'info')">✏️</button>
+                                    <button class="action-btn" onclick="showAlert('Opening analytics...', 'info')">📊</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Winter Collection + 20% Off</strong></td>
+                                <td>
+                                    <span class="channel-badge channel-facebook">Facebook</span>
+                                    <span class="channel-badge channel-whatsapp">WhatsApp</span>
+                                    <span class="channel-badge channel-sms">SMS</span>
+                                </td>
+                                <td><span class="badge badge-active">Active</span></td>
+                                <td>92.6K / 145K</td>
+                                <td>7.1%</td>
+                                <td><strong>$8.2K</strong></td>
+                                <td>
+                                    <button class="action-btn" onclick="showAlert('Adjusting offer discount...', 'info')">✏️</button>
+                                    <button class="action-btn" onclick="showAlert('Opening analytics...', 'info')">📊</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Winback: Inactive 60+ Days</strong></td>
+                                <td>
+                                    <span class="channel-badge channel-email">Email</span>
+                                    <span class="channel-badge channel-push">Push</span>
+                                </td>
+                                <td><span class="badge badge-scheduled">Starts Dec 1</span></td>
+                                <td>0 / 56.4K</td>
+                                <td>—</td>
+                                <td>$0</td>
+                                <td>
+                                    <button class="action-btn" onclick="showAlert('Editing journey flow...', 'info')">✏️</button>
+                                    <button class="action-btn" onclick="showAlert('Opening preview...', 'info')">👁️</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>VIP Exclusive Early Access</strong></td>
+                                <td>
+                                    <span class="channel-badge channel-whatsapp">WhatsApp</span>
+                                    <span class="channel-badge channel-email">Email</span>
+                                </td>
+                                <td><span class="badge badge-scheduled">Scheduled</span></td>
+                                <td>0 / 8.2K</td>
+                                <td>—</td>
+                                <td>$0</td>
+                                <td>
+                                    <button class="action-btn" onclick="showAlert('Editing VIP offer...', 'info')">✏️</button>
+                                    <button class="action-btn" onclick="showAlert('Opening preview...', 'info')">👁️</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TOP PERFORMING SEGMENTS -->
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">🎯 Top Performing Segments</h2>
+                    <div class="section-actions">
+                        <button class="btn btn-primary" onclick="openModal('buildSegmentModal')">➕ New Segment</button>
+                        <button class="btn btn-secondary btn-sm" onclick="showAlert('Viewing all segments...', 'info')">View All</button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Segment Name</th>
+                                <th>Audience Size</th>
+                                <th>Avg. Conversion</th>
+                                <th>Revenue Generated</th>
+                                <th>Last Updated</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>VIP Tier (Spend >$5000)</strong></td>
+                                <td>8,240</td>
+                                <td>14.8%</td>
+                                <td><strong>$78.6K</strong></td>
+                                <td>2025-11-29</td>
+                                <td>
+                                    <button class="action-btn" onclick="showAlert('Creating VIP exclusive campaign...', 'info')">🎯</button>
+                                    <button class="action-btn" onclick="showAlert('Opening VIP segment profile...', 'info')">👁️</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>First-Time Buyers (0-30 days)</strong></td>
+                                <td>18,542</td>
+                                <td>8.9%</td>
+                                <td><strong>$19.3K</strong></td>
+                                <td>2025-11-28</td>
+                                <td>
+                                    <button class="action-btn" onclick="showAlert('Starting onboarding journey...', 'info')">🎯</button>
+                                    <button class="action-btn" onclick="showAlert('Opening journey analytics...', 'info')">👁️</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Repeat Buyers (2+ purchases)</strong></td>
+                                <td>42,156</td>
+                                <td>9.2%</td>
+                                <td><strong>$22.8K</strong></td>
+                                <td>2025-11-27</td>
+                                <td>
+                                    <button class="action-btn" onclick="showAlert('Creating retention campaign...', 'info')">🎯</button>
+                                    <button class="action-btn" onclick="showAlert('Opening retention metrics...', 'info')">👁️</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Inactive 30-60 Days</strong></td>
+                                <td>34,823</td>
+                                <td>6.4%</td>
+                                <td><strong>$6.2K</strong></td>
+                                <td>2025-11-26</td>
+                                <td>
+                                    <button class="action-btn" onclick="showAlert('Launching re-engagement offer...', 'info')">🎯</button>
+                                    <button class="action-btn" onclick="showAlert('Opening winback analytics...', 'info')">👁️</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Mobile Users Only</strong></td>
+                                <td>123,450</td>
+                                <td>7.1%</td>
+                                <td><strong>$34.5K</strong></td>
+                                <td>2025-11-25</td>
+                                <td>
+                                    <button class="action-btn" onclick="showAlert('Targeting mobile-first campaign...', 'info')">🎯</button>
+                                    <button class="action-btn" onclick="showAlert('Opening device analytics...', 'info')">👁️</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>High Cart Abandonment Risk</strong></td>
+                                <td>28,934</td>
+                                <td>11.3%</td>
+                                <td><strong>$14.7K</strong></td>
+                                <td>2025-11-24</td>
+                                <td>
+                                    <button class="action-btn" onclick="showAlert('Setting up recovery offers...', 'info')">🎯</button>
+                                    <button class="action-btn" onclick="showAlert('Opening recovery metrics...', 'info')">👁️</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- RECENT OFFERS SECTION -->
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">📋 Recent Offers & Promotions</h2>
+                    <div class="section-actions">
+                        <button class="btn btn-primary" onclick="openModal('offerModal')">➕ Create New Offer</button>
+                        <button class="btn btn-secondary btn-sm" onclick="showAlert('Viewing all offers...', 'info')">View All</button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Offer Name</th>
+                                <th>Type</th>
+                                <th>Target Segment</th>
+                                <th>Channels</th>
+                                <th>Redemption</th>
+                                <th>Revenue</th>
+                                <th>Valid Until</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Black Friday 20% Off</strong></td>
+                                <td><span style="background: rgba(52,152,219,0.1); color: #3498DB; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">Percentage</span></td>
+                                <td>VIP Tier + High-Value</td>
+                                <td>
+                                    <span class="channel-badge channel-whatsapp">WhatsApp</span>
+                                    <span class="channel-badge channel-sms">SMS</span>
+                                    <span class="channel-badge channel-email">Email</span>
+                                </td>
+                                <td><strong>68%</strong></td>
+                                <td><strong>$24.5K</strong></td>
+                                <td>2025-12-02</td>
+                                <td><span class="badge badge-active">Active</span></td>
+                                <td>
+                                    <button class="action-btn" onclick="showAlert('Editing Black Friday offer...', 'info')">✏️</button>
+                                    <button class="action-btn" onclick="showAlert('Deploying to campaign...', 'info')">🚀</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Free Shipping >$50</strong></td>
+                                <td><span style="background: rgba(46,204,113,0.1); color: #2ECC71; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">Shipping</span></td>
+                                <td>First-Time Buyers</td>
+                                <td>
+                                    <span class="channel-badge channel-email">Email</span>
+                                    <span class="channel-badge channel-push">Push</span>
+                                </td>
+                                <td><strong>45%</strong></td>
+                                <td><strong>$8.2K</strong></td>
+                                <td>2025-12-05</td>
+                                <td><span class="badge badge-active">Active</span></td>
+                                <td>
+                                    <button class="action-btn" onclick="showAlert('Editing free shipping offer...', 'info')">✏️</button>
+                                    <button class="action-btn" onclick="showAlert('Deploying to campaign...', 'info')">🚀</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Buy 2 Get 1 Free</strong></td>
+                                <td><span style="background: rgba(155,89,182,0.1); color: #9B59B6; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">Bundle</span></td>
+                                <td>Repeat Buyers</td>
+                                <td>
+                                    <span class="channel-badge channel-whatsapp">WhatsApp</span>
+                                    <span class="channel-badge channel-sms">SMS</span>
+                                </td>
+                                <td><strong>82%</strong></td>
+                                <td><strong>$31.6K</strong></td>
+                                <td>2025-11-30</td>
+                                <td><span class="badge badge-active">Active</span></td>
+                                <td>
+                                    <button class="action-btn" onclick="showAlert('Editing bundle offer...', 'info')">✏️</button>
+                                    <button class="action-btn" onclick="showAlert('Deploying to campaign...', 'info')">🚀</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Winter Collection Bundle Deal</strong></td>
+                                <td><span style="background: rgba(230,126,34,0.1); color: #E67E22; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">Bundle</span></td>
+                                <td>All Customers</td>
+                                <td>
+                                    <span class="channel-badge channel-facebook">Facebook</span>
+                                    <span class="channel-badge channel-email">Email</span>
+                                </td>
+                                <td><strong>54%</strong></td>
+                                <td><strong>$12.8K</strong></td>
+                                <td>2025-12-10</td>
+                                <td><span class="badge badge-scheduled">Scheduled</span></td>
+                                <td>
+                                    <button class="action-btn" onclick="showAlert('Editing bundle offer...', 'info')">✏️</button>
+                                    <button class="action-btn" onclick="showAlert('Launching campaign...', 'info')">🚀</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>VIP Exclusive 25% Discount</strong></td>
+                                <td><span style="background: rgba(37,211,102,0.1); color: #25D366; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">Percentage</span></td>
+                                <td>VIP Tier (Spend >$5K)</td>
+                                <td>
+                                    <span class="channel-badge channel-whatsapp">WhatsApp</span>
+                                    <span class="channel-badge channel-email">Email</span>
+                                </td>
+                                <td><strong>91%</strong></td>
+                                <td><strong>$18.4K</strong></td>
+                                <td>2025-12-15</td>
+                                <td><span class="badge badge-active">Active</span></td>
+                                <td>
+                                    <button class="action-btn" onclick="showAlert('Editing VIP offer...', 'info')">✏️</button>
+                                    <button class="action-btn" onclick="showAlert('Deploying to campaign...', 'info')">🚀</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- REVENUE ATTRIBUTION -->
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">💡 Revenue Attribution & ROI</h2>
+                    <button class="btn btn-secondary btn-sm" onclick="showAlert('Opening advanced analytics...', 'info')">View Detailed Report</button>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+                    <!-- Revenue by Source -->
+                    <div style="background: linear-gradient(135deg, rgba(50,184,198,0.05) 0%, rgba(33,127,141,0.05) 100%); border: 1px solid rgba(33,127,141,0.2); border-radius: 12px; padding: 20px;">
+                        <div style="font-weight: 600; margin-bottom: 16px; font-size: 14px;">📊 Revenue by Source</div>
+                        <div style="margin-bottom: 12px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                <span style="font-size: 13px; color: var(--text-secondary);">Campaigns</span>
+                                <span style="font-weight: 600;">$79.2K (62%)</span>
+                            </div>
+                            <div style="background: var(--bg); border-radius: 4px; height: 8px; overflow: hidden;">
+                                <div style="background: var(--primary); height: 100%; width: 62%;"></div>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 12px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                <span style="font-size: 13px; color: var(--text-secondary);">Offers</span>
+                                <span style="font-weight: 600;">$30.5K (24%)</span>
+                            </div>
+                            <div style="background: var(--bg); border-radius: 4px; height: 8px; overflow: hidden;">
+                                <div style="background: #9B59B6; height: 100%; width: 24%;"></div>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 12px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                <span style="font-size: 13px; color: var(--text-secondary);">Loyalty</span>
+                                <span style="font-weight: 600;">$17.7K (14%)</span>
+                            </div>
+                            <div style="background: var(--bg); border-radius: 4px; height: 8px; overflow: hidden;">
+                                <div style="background: var(--success); height: 100%; width: 14%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ROI by Channel -->
+                    <div style="background: linear-gradient(135deg, rgba(34,177,76,0.05) 0%, rgba(34,177,76,0.03) 100%); border: 1px solid rgba(34,177,76,0.2); border-radius: 12px; padding: 20px;">
+                        <div style="font-weight: 600; margin-bottom: 16px; font-size: 14px;">💰 ROI by Channel (Per $1 Spent)</div>
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: var(--surface); border-radius: 6px;">
+                                <span style="color: #25D366; font-weight: 600;">WhatsApp</span>
+                                <span style="font-size: 18px; font-weight: 700; color: var(--success);">$8.50</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: var(--surface); border-radius: 6px;">
+                                <span style="color: #3498DB; font-weight: 600;">SMS</span>
+                                <span style="font-size: 18px; font-weight: 700; color: var(--success);">$4.20</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: var(--surface); border-radius: 6px;">
+                                <span style="color: #E67E22; font-weight: 600;">Email</span>
+                                <span style="font-size: 18px; font-weight: 700; color: var(--success);">$2.10</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: var(--surface); border-radius: 6px;">
+                                <span style="color: #9B59B6; font-weight: 600;">Push</span>
+                                <span style="font-size: 18px; font-weight: 700; color: var(--success);">$3.80</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Time-to-Revenue -->
+                    <div style="background: linear-gradient(135deg, rgba(230,126,34,0.05) 0%, rgba(230,126,34,0.03) 100%); border: 1px solid rgba(230,126,34,0.2); border-radius: 12px; padding: 20px;">
+                        <div style="font-weight: 600; margin-bottom: 16px; font-size: 14px;">⏱️ Time-to-Revenue (Avg)</div>
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            <div style="padding: 10px; background: var(--surface); border-radius: 6px;">
+                                <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 4px;">WhatsApp</div>
+                                <div style="font-size: 20px; font-weight: 700; color: #E67E22;">2.3 days</div>
+                                <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">Fastest channel</div>
+                            </div>
+                            <div style="padding: 10px; background: var(--surface); border-radius: 6px;">
+                                <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 4px;">SMS</div>
+                                <div style="font-size: 20px; font-weight: 700; color: #E67E22;">1.8 days</div>
+                                <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">💫 Fastest</div>
+                            </div>
+                            <div style="padding: 10px; background: var(--surface); border-radius: 6px;">
+                                <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 4px;">Email</div>
+                                <div style="font-size: 20px; font-weight: 700; color: #E67E22;">4.2 days</div>
+                                <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">Longer-term impact</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REVENUE BREAKDOWN SECTION -->
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">💰 Revenue By Channel</h2>
+                    <button class="btn btn-secondary btn-sm" onclick="showAlert('Opening detailed analytics...', 'info')">View Full Report</button>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px;">
+                    <div style="text-align: center; padding: 16px; background: rgba(37,211,102,0.05); border-radius: 8px; border: 1px solid rgba(37,211,102,0.2);">
+                        <div style="color: #25D366; font-weight: 700; font-size: 20px;">$48.3K</div>
+                        <div style="color: var(--text-secondary); font-size: 12px; margin-top: 4px;">WhatsApp (38%)</div>
+                        <div style="color: var(--text-secondary); font-size: 11px; margin-top: 2px;">432K messages</div>
+                    </div>
+                    <div style="text-align: center; padding: 16px; background: rgba(52,152,219,0.05); border-radius: 8px; border: 1px solid rgba(52,152,219,0.2);">
+                        <div style="color: #3498DB; font-weight: 700; font-size: 20px;">$32.8K</div>
+                        <div style="color: var(--text-secondary); font-size: 12px; margin-top: 4px;">SMS (26%)</div>
+                        <div style="color: var(--text-secondary); font-size: 11px; margin-top: 2px;">156K messages</div>
+                    </div>
+                    <div style="text-align: center; padding: 16px; background: rgba(230,126,34,0.05); border-radius: 8px; border: 1px solid rgba(230,126,34,0.2);">
+                        <div style="color: #E67E22; font-weight: 700; font-size: 20px;">$24.6K</div>
+                        <div style="color: var(--text-secondary); font-size: 12px; margin-top: 4px;">Email (19%)</div>
+                        <div style="color: var(--text-secondary); font-size: 11px; margin-top: 2px;">8.4% avg open rate</div>
+                    </div>
+                    <div style="text-align: center; padding: 16px; background: rgba(155,89,182,0.05); border-radius: 8px; border: 1px solid rgba(155,89,182,0.2);">
+                        <div style="color: #9B59B6; font-weight: 700; font-size: 20px;">$12.4K</div>
+                        <div style="color: var(--text-secondary); font-size: 12px; margin-top: 4px;">Push (10%)</div>
+                        <div style="color: var(--text-secondary); font-size: 11px; margin-top: 2px;">298K notifications</div>
+                    </div>
+                    <div style="text-align: center; padding: 16px; background: rgba(46,204,113,0.05); border-radius: 8px; border: 1px solid rgba(46,204,113,0.2);">
+                        <div style="color: #2ECC71; font-weight: 700; font-size: 20px;">$6.2K</div>
+                        <div style="color: var(--text-secondary); font-size: 12px; margin-top: 4px;">RCS (5%)</div>
+                        <div style="color: var(--text-secondary); font-size: 11px; margin-top: 2px;">42K messages</div>
+                    </div>
+                    <div style="text-align: center; padding: 16px; background: rgba(52,73,94,0.05); border-radius: 8px; border: 1px solid rgba(52,73,94,0.2);">
+                        <div style="color: #3B5998; font-weight: 700; font-size: 20px;">$3.1K</div>
+                        <div style="color: var(--text-secondary); font-size: 12px; margin-top: 4px;">Facebook (2%)</div>
+                        <div style="color: var(--text-secondary); font-size: 11px; margin-top: 2px;">24K impressions</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RECOMMENDED ACTIONS -->
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">💡 Recommended Actions</h2>
+                    <p style="font-size: 12px; color: var(--text-secondary); margin: 0;">Based on your account performance</p>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+                    <button class="btn btn-primary" style="justify-content: center; width: 100%; flex-direction: column; height: auto; padding: 16px;" onclick="openModal('createCampaignModal')">
+                        <span style="font-size: 20px; margin-bottom: 4px;">🚀</span>
+                        <span>Create Multi-Channel Campaign</span>
+                        <span style="font-size: 11px; font-weight: 400; opacity: 0.9; margin-top: 4px;">Run across WhatsApp, SMS, Email</span>
+                    </button>
+                    <button class="btn btn-primary" style="justify-content: center; width: 100%; flex-direction: column; height: auto; padding: 16px;" onclick="openModal('buildSegmentModal')">
+                        <span style="font-size: 20px; margin-bottom: 4px;">🎯</span>
+                        <span>Build Segment</span>
+                        <span style="font-size: 11px; font-weight: 400; opacity: 0.9; margin-top: 4px;">Target high-value customers</span>
+                    </button>
+                    <button class="btn btn-secondary" style="justify-content: center; width: 100%; flex-direction: column; height: auto; padding: 16px;" onclick="openModal('journeyModal')">
+                        <span style="font-size: 20px; margin-bottom: 4px;">🛤️</span>
+                        <span>Create Customer Journey</span>
+                        <span style="font-size: 11px; font-weight: 400; opacity: 0.9; margin-top: 4px;">Automate engagement flows</span>
+                    </button>
+                    <button class="btn btn-secondary" style="justify-content: center; width: 100%; flex-direction: column; height: auto; padding: 16px;" onclick="openModal('loyaltyModal')">
+                        <span style="font-size: 20px; margin-bottom: 4px;">🎁</span>
+                        <span>Manage Loyalty Program</span>
+                        <span style="font-size: 11px; font-weight: 400; opacity: 0.9; margin-top: 4px;">Create & manage tier rewards</span>
+                    </button>
+                    <button class="btn btn-secondary" style="justify-content: center; width: 100%; flex-direction: column; height: auto; padding: 16px;" onclick="openModal('offerModal')">
+                        <span style="font-size: 20px; margin-bottom: 4px;">🏷️</span>
+                        <span>Create Offer</span>
+                        <span style="font-size: 11px; font-weight: 400; opacity: 0.9; margin-top: 4px;">Discount, coupon, or bundle</span>
+                    </button>
+                    <button class="btn btn-secondary" style="justify-content: center; width: 100%; flex-direction: column; height: auto; padding: 16px;" onclick="showAlert('Opening full analytics dashboard...', 'info')">
+                        <span style="font-size: 20px; margin-bottom: 4px;">📊</span>
+                        <span>Full Analytics</span>
+                        <span style="font-size: 11px; font-weight: 400; opacity: 0.9; margin-top: 4px;">Revenue, ROI, performance</span>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODALS -->
+    <!-- Create Campaign Modal -->
+    <div class="modal" id="createCampaignModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Create New Campaign</h3>
+                <button class="close-btn" onclick="closeModal('createCampaignModal')">✕</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Campaign Name</label>
+                <input type="text" class="form-input" placeholder="e.g., Holiday Sale 2025" id="campaignName">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Select Channel(s)</label>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
+                    <label style="display: flex; align-items: center; gap: 8px;"><input type="checkbox" checked> WhatsApp</label>
+                    <label style="display: flex; align-items: center; gap: 8px;"><input type="checkbox"> SMS</label>
+                    <label style="display: flex; align-items: center; gap: 8px;"><input type="checkbox" checked> Email</label>
+                    <label style="display: flex; align-items: center; gap: 8px;"><input type="checkbox"> Push</label>
+                    <label style="display: flex; align-items: center; gap: 8px;"><input type="checkbox"> RCS</label>
+                    <label style="display: flex; align-items: center; gap: 8px;"><input type="checkbox"> Facebook</label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Target Segment</label>
+                <select class="form-select">
+                    <option>Select a segment...</option>
+                    <option selected>High-Value Customers</option>
+                    <option>First-Time Buyers</option>
+                    <option>Repeat Buyers</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Campaign Message</label>
+                <textarea class="form-input" placeholder="Enter your message here..." style="resize: vertical; min-height: 80px;"></textarea>
+            </div>
+            <div style="display: flex; gap: 12px; margin-top: 24px;">
+                <button class="btn btn-secondary" onclick="closeModal('createCampaignModal')" style="flex: 1;">Cancel</button>
+                <button class="btn btn-primary" onclick="createCampaign()" style="flex: 1;">Create Campaign</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Build Segment Modal -->
+    <div class="modal" id="buildSegmentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Build New Segment</h3>
+                <button class="close-btn" onclick="closeModal('buildSegmentModal')">✕</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Segment Name</label>
+                <input type="text" class="form-input" placeholder="e.g., VIP Customers" id="segmentName">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Filter Criteria</label>
+                <select class="form-select">
+                    <option>Purchase history...</option>
+                    <option selected>Total spent > $1000</option>
+                    <option>Last purchase < 30 days</option>
+                    <option>Device type = Mobile</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea class="form-input" placeholder="Describe this segment..." style="resize: vertical; min-height: 80px;"></textarea>
+            </div>
+            <div style="display: flex; gap: 12px; margin-top: 24px;">
+                <button class="btn btn-secondary" onclick="closeModal('buildSegmentModal')" style="flex: 1;">Cancel</button>
+                <button class="btn btn-primary" onclick="buildSegment()" style="flex: 1;">Build Segment</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Journey Modal -->
+    <div class="modal" id="journeyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Set Up Customer Journey</h3>
+                <button class="close-btn" onclick="closeModal('journeyModal')">✕</button>
+            </div>
+            <p style="margin-bottom: 16px; color: var(--text-secondary);">Create automated customer journeys across multiple touchpoints.</p>
+            <div class="form-group">
+                <label class="form-label">Journey Name</label>
+                <input type="text" class="form-input" placeholder="e.g., Welcome Series" id="journeyName">
+            </div>
+            <div style="display: flex; gap: 12px; margin-top: 24px;">
+                <button class="btn btn-secondary" onclick="closeModal('journeyModal')" style="flex: 1;">Cancel</button>
+                <button class="btn btn-primary" onclick="showAlert('Opening journey builder...', 'info'); closeModal('journeyModal');" style="flex: 1;">Open Builder</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loyalty Modal -->
+    <div class="modal" id="loyaltyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Manage Loyalty Program</h3>
+                <button class="close-btn" onclick="closeModal('loyaltyModal')">✕</button>
+            </div>
+            <p style="margin-bottom: 16px; color: var(--text-secondary);">Create tiered loyalty programs with points, badges, and exclusive rewards.</p>
+            <div class="form-group">
+                <label class="form-label">Program Name</label>
+                <input type="text" class="form-input" placeholder="e.g., VIP Rewards Plus" id="loyaltyName">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Loyalty Tiers</label>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px;">
+                    <label style="display: flex; align-items: center; gap: 8px; padding: 8px; background: var(--bg); border-radius: 6px;"><input type="checkbox" checked> <span style="font-size: 13px;">Silver</span></label>
+                    <label style="display: flex; align-items: center; gap: 8px; padding: 8px; background: var(--bg); border-radius: 6px;"><input type="checkbox" checked> <span style="font-size: 13px;">Gold</span></label>
+                    <label style="display: flex; align-items: center; gap: 8px; padding: 8px; background: var(--bg); border-radius: 6px;"><input type="checkbox" checked> <span style="font-size: 13px;">Platinum</span></label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Point Multiplier</label>
+                <input type="number" class="form-input" placeholder="e.g., 1 point per $1 spent" value="1" min="0.5" max="5" step="0.5">
+            </div>
+            <div style="display: flex; gap: 12px; margin-top: 24px;">
+                <button class="btn btn-secondary" onclick="closeModal('loyaltyModal')" style="flex: 1;">Cancel</button>
+                <button class="btn btn-primary" onclick="showAlert('✅ Loyalty program configured! 43.2K members enrolled', 'success'); closeModal('loyaltyModal');" style="flex: 1;">Save Program</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Offer Modal -->
+    <div class="modal" id="offerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Create New Offer</h3>
+                <button class="close-btn" onclick="closeModal('offerModal')">✕</button>
+            </div>
+            <p style="margin-bottom: 16px; color: var(--text-secondary);">Create personalized offers and manage campaigns effectively.</p>
+            <div class="form-group">
+                <label class="form-label">Offer Name</label>
+                <input type="text" class="form-input" placeholder="e.g., Weekend Flash Sale" id="offerName">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Offer Type</label>
+                <select class="form-select">
+                    <option selected>Percentage Discount</option>
+                    <option>Fixed Amount</option>
+                    <option>Free Shipping</option>
+                    <option>Buy X Get Y</option>
+                    <option>Bundle Deal</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Target Segment</label>
+                <select class="form-select">
+                    <option selected>High-Value Customers</option>
+                    <option>First-Time Buyers</option>
+                    <option>Inactive 30+ Days</option>
+                    <option>Mobile Users</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Discount / Value</label>
+                <input type="text" class="form-input" placeholder="e.g., 20% or $10 off">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Channels</label>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
+                    <label style="display: flex; align-items: center; gap: 8px;"><input type="checkbox" checked id="ch_whatsapp"> WhatsApp</label>
+                    <label style="display: flex; align-items: center; gap: 8px;"><input type="checkbox" checked id="ch_sms"> SMS</label>
+                    <label style="display: flex; align-items: center; gap: 8px;"><input type="checkbox" id="ch_email"> Email</label>
+                    <label style="display: flex; align-items: center; gap: 8px;"><input type="checkbox" id="ch_push"> Push</label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Valid Until (Date)</label>
+                <input type="date" class="form-input" id="offerValidUntil">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Status</label>
+                <select class="form-select" id="offerStatus">
+                    <option value="Active" selected>Active</option>
+                    <option value="Scheduled">Scheduled</option>
+                </select>
+            </div>
+            <div style="display: flex; gap: 12px; margin-top: 24px;">
+                <button class="btn btn-secondary" onclick="closeModal('offerModal')" style="flex: 1;">Cancel</button>
+                <button class="btn btn-primary" onclick="createNewOffer()" style="flex: 1;">Create Offer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Container -->
+    <div id="alertContainer" style="position: fixed; top: 20px; right: 20px; z-index: 2000; max-width: 400px;"></div>
+
+    <script>
+        // ===== AUTHENTICATION =====
+        console.log('Auth script loaded');
+        const DEMO_USER = {
+            username: 'Shashank',
+            password: 'Don.shashank'
+        };
+
+        function initAuth() {
+            const currentUser = localStorage.getItem('currentUser');
+            if (currentUser) {
+                showDashboard(currentUser);
+            }
+        }
+
+        // Initialize when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initAuth);
+        } else {
+            initAuth();
+        }
+
+        function toggleAuthForms() {
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            loginForm.style.display = loginForm.style.display === 'none' ? 'block' : 'none';
+            signupForm.style.display = signupForm.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function handleLogin() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!username || !password) {
+                alert('❌ Please enter both username and password');
+                return;
+            }
+
+            if (username === DEMO_USER.username && password === DEMO_USER.password) {
+                localStorage.setItem('currentUser', username);
+                showDashboard(username);
+            } else {
+                alert('❌ Invalid username or password. Use Demo: Shashank / Don.shashank');
+            }
+        }
+
+        function handleSignup() {
+            const name = document.getElementById('signupUsername').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('signupConfirmPassword').value;
+
+            if (!name || !email || !password || !confirmPassword) {
+                alert('❌ Please fill in all fields');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                alert('❌ Passwords do not match');
+                return;
+            }
+
+            if (password.length < 6) {
+                alert('❌ Password must be at least 6 characters');
+                return;
+            }
+
+            // Save new user (in production, this would be sent to a server)
+            localStorage.setItem(email, JSON.stringify({
+                name: name,
+                email: email,
+                password: password
+            }));
+
+            localStorage.setItem('currentUser', name);
+            showDashboard(name);
+            alert('✅ Account created successfully!');
+        }
+
+        function showDashboard(username) {
+            const authContainer = document.getElementById('authContainer');
+            if (authContainer) {
+                authContainer.classList.remove('active');
+            }
+            const userNameSpan = document.getElementById('userName');
+            if (userNameSpan) {
+                userNameSpan.textContent = username;
+            }
+            // Update URL to dashboard
+            window.history.pushState({ page: 'dashboard' }, 'Dashboard', '?page=dashboard');
+        }
+
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('currentUser');
+                const authContainer = document.getElementById('authContainer');
+                if (authContainer) {
+                    authContainer.classList.add('active');
+                }
+                const loginForm = document.getElementById('loginForm');
+                const signupForm = document.getElementById('signupForm');
+                if (loginForm) loginForm.style.display = 'block';
+                if (signupForm) signupForm.style.display = 'none';
+                const loginUsername = document.getElementById('loginUsername');
+                const loginPassword = document.getElementById('loginPassword');
+                if (loginUsername) loginUsername.value = 'Shashank';
+                if (loginPassword) loginPassword.value = 'Don.shashank';
+                // Update URL to login
+                window.history.pushState({ page: 'login' }, 'Login', '?page=login');
+            }
+        }
+
+        // ===== URL ROUTING =====
+        function handleRouting() {
+            const params = new URLSearchParams(window.location.search);
+            const page = params.get('page') || 'login';
+            const currentUser = localStorage.getItem('currentUser');
+
+            if (page === 'dashboard' && currentUser) {
+                const authContainer = document.getElementById('authContainer');
+                if (authContainer) authContainer.classList.remove('active');
+                const userNameSpan = document.getElementById('userName');
+                if (userNameSpan) userNameSpan.textContent = currentUser;
+            } else if (page === 'login' || page === 'signup') {
+                const authContainer = document.getElementById('authContainer');
+                const loginForm = document.getElementById('loginForm');
+                const signupForm = document.getElementById('signupForm');
+                if (authContainer) authContainer.classList.add('active');
+                if (page === 'signup') {
+                    if (loginForm) loginForm.style.display = 'none';
+                    if (signupForm) signupForm.style.display = 'block';
+                } else {
+                    if (loginForm) loginForm.style.display = 'block';
+                    if (signupForm) signupForm.style.display = 'none';
+                }
+            } else if (currentUser) {
+                const authContainer = document.getElementById('authContainer');
+                if (authContainer) authContainer.classList.remove('active');
+                const userNameSpan = document.getElementById('userName');
+                if (userNameSpan) userNameSpan.textContent = currentUser;
+            }
+        }
+
+        // Handle browser back/forward buttons
+        window.addEventListener('popstate', handleRouting);
+
+        // Initial page load and routing
+        function initAuth() {
+            handleRouting();
+        }
+
+        // Initialize when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initAuth);
+        } else {
+            initAuth();
+        }
+
+        // Modal Functions
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('active');
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('active');
+            }
+        }
+
+        // Alert Functions
+        function showAlert(message, type = 'info') {
+            const container = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.innerHTML = `<span>${message}</span>`;
+            container.appendChild(alert);
+
+            setTimeout(() => {
+                alert.style.animation = 'slideDown 0.3s ease reverse';
+                setTimeout(() => alert.remove(), 300);
+            }, 3500);
+        }
+
+        // Button Actions
+        function createCampaign() {
+            const name = document.getElementById('campaignName').value;
+            if (name.trim()) {
+                showAlert(`🚀 Campaign "${name}" created successfully!`, 'success');
+                closeModal('createCampaignModal');
+                document.getElementById('campaignName').value = '';
+            } else {
+                showAlert('❌ Please enter a campaign name', 'info');
+            }
+        }
+
+        function buildSegment() {
+            const name = document.getElementById('segmentName').value;
+            if (name && name.trim()) {
+                showAlert(`🎯 Segment "${name}" created successfully!`, 'success');
+                closeModal('buildSegmentModal');
+                const segInput = document.getElementById('segmentName');
+                if (segInput) segInput.value = '';
+            } else {
+                showAlert('❌ Please enter a segment name', 'info');
+            }
+        }
+
+        // Create New Offer Function
+        function createNewOffer() {
+            const offerName = document.getElementById('offerName').value;
+            const offerType = document.querySelector('#offerModal select').value;
+            const targetSegment = document.querySelectorAll('#offerModal select')[1].value;
+            const discountValue = document.getElementById('offerModal').querySelector('input[placeholder*="20%"]').value;
+            const validUntil = document.getElementById('offerValidUntil').value;
+            const status = document.getElementById('offerStatus').value;
+
+            // Collect channels
+            const channels = [];
+            if (document.getElementById('ch_whatsapp').checked) channels.push('WhatsApp');
+            if (document.getElementById('ch_sms').checked) channels.push('SMS');
+            if (document.getElementById('ch_email').checked) channels.push('Email');
+            if (document.getElementById('ch_push').checked) channels.push('Push');
+
+            // Validation
+            if (!offerName.trim()) {
+                showAlert('❌ Please enter offer name', 'info');
+                return;
+            }
+            if (channels.length === 0) {
+                showAlert('❌ Please select at least one channel', 'info');
+                return;
+            }
+            if (!validUntil) {
+                showAlert('❌ Please select valid until date', 'info');
+                return;
+            }
+
+            // Create new row in offers table
+            const offersTable = document.querySelector('.section:nth-of-type(3) tbody');
+            const newRow = document.createElement('tr');
+
+            // Determine offer type badge color
+            let typeColor = '#3498DB';
+            let typeBg = 'rgba(52,152,219,0.1)';
+            if (offerType.includes('Percentage')) { typeColor = '#25D366'; typeBg = 'rgba(37,211,102,0.1)'; }
+            if (offerType.includes('Shipping')) { typeColor = '#2ECC71'; typeBg = 'rgba(46,204,113,0.1)'; }
+            if (offerType.includes('Bundle')) { typeColor = '#9B59B6'; typeBg = 'rgba(155,89,182,0.1)'; }
+            if (offerType.includes('Fixed')) { typeColor = '#E67E22'; typeBg = 'rgba(230,126,34,0.1)'; }
+
+            // Format channels HTML
+            let channelsHtml = channels.map(ch => {
+                let badgeClass = '';
+                if (ch === 'WhatsApp') badgeClass = 'channel-whatsapp';
+                else if (ch === 'SMS') badgeClass = 'channel-sms';
+                else if (ch === 'Email') badgeClass = 'channel-email';
+                else if (ch === 'Push') badgeClass = 'channel-push';
+                return `<span class="channel-badge ${badgeClass}">${ch}</span>`;
+            }).join('');
+
+            // Status badge
+            const statusClass = status === 'Active' ? 'badge-active' : 'badge-scheduled';
+
+            newRow.innerHTML = `
+                <td><strong>${offerName}</strong></td>
+                <td><span style="background: ${typeBg}; color: ${typeColor}; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">${offerType}</span></td>
+                <td>${targetSegment}</td>
+                <td>${channelsHtml}</td>
+                <td><strong>0%</strong></td>
+                <td><strong>$0</strong></td>
+                <td>${validUntil}</td>
+                <td><span class="badge ${statusClass}">${status}</span></td>
+                <td>
+                    <button class="action-btn" onclick="showAlert('Editing offer: ${offerName}...', 'info')">✏️</button>
+                    <button class="action-btn" onclick="showAlert('Deploying ${offerName} to campaign...', 'info')">🚀</button>
+                </td>
+            `;
+
+            // Insert at top of table
+            offersTable.insertBefore(newRow, offersTable.firstChild);
+
+            // Show success
+            showAlert(`✅ Offer "${offerName}" created successfully!`, 'success');
+
+            // Close modal and reset form
+            closeModal('offerModal');
+            document.getElementById('offerName').value = '';
+            document.getElementById('offerValidUntil').value = '';
+            document.getElementById('offerStatus').value = 'Active';
+            document.getElementById('ch_whatsapp').checked = true;
+            document.getElementById('ch_sms').checked = true;
+            document.getElementById('ch_email').checked = false;
+            document.getElementById('ch_push').checked = false;
+        }
+
+        function navigateTo(section) {
+            showAlert(`📍 Navigating to ${section.charAt(0).toUpperCase() + section.slice(1)}...`, 'info');
+        }
+
+        // Close modal on outside click
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        });
+
+        // Close modal on Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal.active').forEach(modal => {
+                    modal.classList.remove('active');
+                });
+            }
+        });
+
+        // Welcome alert
+        setTimeout(() => {
+            showAlert('👋 Welcome to Xeno Dashboard! Ready to drive retail revenue?', 'success');
+        }, 500);
+    </script>
+</body>
+</html>
